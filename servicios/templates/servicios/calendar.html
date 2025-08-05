@@ -1,0 +1,98 @@
+{% extends "base/boody.html" %}
+{% load static %}
+{% block contenido %}
+  <div class="container mx-auto p-4">
+    <h1 class="text-2xl font-semibold mb-4">{{ titulo }}</h1>
+
+    <!-- Calendario -->
+    <div id="calendar" class="w-full bg-white rounded-lg shadow-md p-4"></div>
+
+    <!-- Modal estilo Tailwind -->
+    <div id="modalBackdrop"
+         class="fixed inset-0  bg-opacity-50 hidden z-40"></div>
+
+    <div id="eventoModal"
+         class="fixed inset-0 flex items-center justify-center hidden z-50">
+      <div class="bg-white rounded-lg shadow-lg max-w-md w-full mx-2 p-6 relative">
+        <!-- Cerrar (X) -->
+        <button id="closeModalTop"
+                class="absolute top-3 right-3 text-gray-500 hover:text-gray-700"
+                aria-label="Cerrar">
+          &times;
+        </button>
+        <h2 class="text-xl font-semibold mb-4">Detalles del Servicio</h2>
+        <div class="space-y-2">
+          <p><strong>Folio:</strong> <span id="modalFolio"></span></p>
+          <p><strong>Cliente:</strong> <span id="modalCliente"></span></p>
+          <p><strong>Equipo:</strong> <span id="modalEquipo"></span></p>
+          <p><strong>Técnico:</strong> <span id="modalTecnico"></span></p>
+          <p><strong>Estado:</strong> <span id="modalEstado"></span></p>
+          <p><strong>Descripción:</strong> <span id="modalDescripcion"></span></p>
+        </div>
+        <div class="mt-6 text-right">
+          <button id="closeModalBtn"
+                  class="bg-gray-600 text-white px-4 py-2 rounded hover:bg-gray-700">
+            Cerrar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+{% block js %}
+
+  <script>
+  document.addEventListener('DOMContentLoaded', function () {
+    // Funciones para mostrar u ocultar el modal
+    const modal = document.getElementById('eventoModal');
+    const backdrop = document.getElementById('modalBackdrop');
+    const closeFns = [document.getElementById('closeModalTop'), document.getElementById('closeModalBtn')];
+    function showModal() { modal.classList.remove('hidden'); backdrop.classList.remove('hidden'); }
+    function hideModal() { modal.classList.add('hidden'); backdrop.classList.add('hidden'); }
+    backdrop.addEventListener('click', hideModal);
+    closeFns.forEach(btn => btn.addEventListener('click', hideModal));
+
+    // Inicializa el calendario
+    const calendarEl = document.getElementById('calendar');
+    const calendar = new FullCalendar.Calendar(calendarEl, {
+      locale: 'es',
+      initialView: 'dayGridMonth',
+      headerToolbar: {
+        left: 'prev,next today',
+        center: 'title',
+        right: 'dayGridMonth,timeGridWeek,timeGridDay'
+      },
+      events: {
+        url: '{% url "servicios:eventos_calendario" %}',
+        method: 'GET',
+        failure: () => alert('Error al cargar eventos')
+      },
+      eventClick: function (info) {
+        const ev = info.event;
+        document.getElementById('modalFolio').textContent = ev.title.split(' - ')[0];
+        document.getElementById('modalCliente').textContent = ev.extendedProps.cliente;
+        document.getElementById('modalEquipo').textContent = ev.extendedProps.equipo;
+        document.getElementById('modalTecnico').textContent = ev.extendedProps.tecnico || 'No asignado';
+        document.getElementById('modalEstado').textContent = ev.extendedProps.estado;
+        document.getElementById('modalDescripcion').textContent = ev.extendedProps.descripcion || 'Sin descripción';
+        showModal();
+      },
+      eventDidMount: function (info) {
+        new Tooltip(info.el, {
+          title: `
+            <strong>${info.event.title}</strong><br>
+            Estado: ${info.event.extendedProps.estado}<br>
+            Equipo: ${info.event.extendedProps.equipo}
+          `,
+          html: true,
+          placement: 'top',
+          trigger: 'hover'
+        });
+      }
+    });
+
+    calendar.render();
+  });
+  </script>
+{% endblock %}

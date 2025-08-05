@@ -1,0 +1,64 @@
+    /* Estado-specific border colors for columns */
+    [data-estado="en_proceso"] {
+        border-top: 4px solid #3498db;
+    }
+
+    [data-estado="pausado"] {
+        border-top: 4px solid #f39c12;
+    }
+
+    [data-estado="concluido"] {
+        border-top: 4px solid #2ecc71;
+    }
+
+    [data-estado="cancelado"] {
+        border-top: 4px solid #e74c3c;
+    }
+
+    [data-estado="reprogramado"] {
+        border-top: 4px solid #9b59b6;
+    }
+
+    [data-estado="no_terminado"] {
+        border-top: 4px solid #34495e;
+    }
+
+    [data-estado="no_atendido"] {
+        border-top: 4px solid #95a5a6;
+    }
+
+    /* Card border colors based on estado */
+    [data-estado-card="en_proceso"] {
+        border-left: 4px solid #3498db !important;
+    }
+
+    [data-estado-card="pausado"] {
+        border-left: 4px solid #f39c12 !important;
+    }
+
+    [data-estado-card="concluido"] {
+        border-left: 4px solid #2ecc71 !important;
+    }
+    [data-estado-card="cancelado"] {
+        border-left: 4px solid #e74c3c !important;
+    }
+
+    [data-estado-card="reprogramado"] {
+        border-left: 4px solid #9b59b6 !important;
+    }
+
+    [data-estado-card="no_terminado"] {
+        border-left: 4px solid #34495e !important;
+    }
+
+    [data-estado-card="no_atendido"] {
+        border-left: 4px solid #95a5a6 !important;
+    }
+
+    /* Styles for disabled cards */
+    [data-estado-card="cancelado"],
+    [data-estado-card="concluido"] {
+        opacity: 0.7;
+        cursor: not-allowed !important;
+        background-color: #f8f9fa;
+    }

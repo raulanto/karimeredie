@@ -1,0 +1,22 @@
+    <nav id="leftSidebar"
+     class="bg-base-100  border-r border-base-300 text-base-content space-y-2 py-4 px-3 overflow-y-auto w-64 hidden">
+
+<ul class="list ">
+
+
+  <li class="list-row">
+    <div><img class="size-10 rounded-box" src="{{ user.tecnico.avatar.url }}"/></div>
+    <div>
+      <div>{{ user.username }}</div>
+      <div class="text-xs uppercase font-semibold opacity-60">Tecnico</div>
+    </div>
+  </li>
+
+</ul>
+    <ul class="menu  bg-base-200 rounded-box w-56">
+  <li><a href="{% url "servicios:servicio_list" %}">Servicios</a></li>
+  <li><a href="{% url "servicios:kamba" %}">Kamba</a></li>
+  <li><a href="{% url "servicios:calendar_view" %}">Calendario</a></li>
+</ul>
+
+</nav>

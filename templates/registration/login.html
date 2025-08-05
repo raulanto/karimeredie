@@ -1,0 +1,68 @@
+{% load compress %}
+{% load static %}
+{% load widget_tweaks %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+    {% compress css %}
+        <link rel="stylesheet" href="{% static 'src/output.css' %}">
+    {% endcompress %}
+</head>
+<body>
+<section class="max-w-screen min-h-screen flex justify-center flex-1 relative group">
+
+
+    <div class="absolute h-full w-full inset-0 -z-10  bg-white">
+        <div
+                class="absolute bottom-0 left-0 right-0 top-0
+          bg-[linear-gradient(to_right,#4f4f4f2e_1px,transparent_1px),linear-gradient(to_bottom,#4f4f4f2e_1px,transparent_1px)] bg-[size:14px_24px]
+          [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)]"></div>
+    </div>
+
+
+    <div class=" sm:p-12 mt-20">
+        <div to="/">
+
+            <h1 class="text-2xl   xl:text-3xl font-extrabold text-center">
+                Sistema
+            </h1>
+        </div>
+
+
+        <div class="mt-12 flex flex-col items-center justify-center">
+            <div class="w-full flex-1 mt-3 flex flex-col items-center">
+                <form method="post">
+                    {% csrf_token %}
+                    <fieldset class="fieldset bg-base-200 border-base-300 rounded-box w-xs border p-4">
+                        <legend class="fieldset-legend">Login</legend>
+
+                        <label class="label">Email</label>
+                        {{ form.username|add_class:"input  input-sm" }}
+
+
+                        <label class="label">Password</label>
+                        {{ form.password|add_class:"input  input-sm" }}
+
+                        <button type="submit" class="btn btn-primary btn-sm mt-4">Entrar</button>
+                    </fieldset>
+                    <div id="toast-top-right" class="fixed flex items-center w-full max-w-xs p-4 space-x-4 "
+                         role="alert">
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-error mt-4">
+                                {{ form.non_field_errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+                </form>
+
+            </div>
+
+        </div>
+    </div>
+
+
+</section>
+</body>
+</html>

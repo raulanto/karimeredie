@@ -1,0 +1,367 @@
+{% extends 'base/boody.html' %}
+{% load estado_filters %}
+{% load widget_tweaks %}
+{% block style %}
+    <style>
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            min-width: 300px;
+            z-index: 1100;
+        }
+
+        .toast.success {
+            background-color: #28a745 !important;
+        }
+
+        .toast.error {
+            background-color: #dc3545 !important;
+        }
+
+        .toast.info {
+            background-color: #17a2b8 !important;
+        }
+    </style>
+{% endblock %}
+
+{% block baseMenu %}
+    <div class="navbar bg-base-100 shadow-sm">
+        <div class="flex-1">
+            <h1 class="btn text-xl"> Detalles del Servicio: {{ servicio.folio }} (folio)</h1>
+        </div>
+        <div class="flex-none">
+            <ul class="menu menu-horizontal px-1 gap-2">
+                <li><a class="btn btn-warning" href="{% url 'servicios:servicio_list' %}">Volver</a></li>
+                <li>
+                    <a href="{% url 'servicios:servicio_pdf' servicio.pk %}"
+                       class="btn btn-primary ">
+                        <i class="fas fa-file-pdf"></i> Generar PDF
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+{% endblock %}
+
+{% block contenido %}
+
+
+
+
+
+    <section class="space-y-2 container mx-auto">
+
+<div class="grid grid-cols-2 grid-rows-1 gap-4">
+    <div >
+         <div class="card bg-base-100 border border-base-300">
+            <div class="card-body">
+                <h5 class="card-title">Información Básica</h5>
+                <table class="table table-bordered">
+                    <tr>
+                        <th>Estado:</th>
+                        <td>
+                                <span class="badge badge-{{ servicio.validacion|estado_clase }}">
+                                    {{ servicio.get_validacion_display }}
+                                </span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Cliente:</th>
+                        <td>{{ servicio.cliente.empresa }}</td>
+                    </tr>
+                    <tr>
+                        <th>Equipo:</th>
+                        <td>{{ servicio.equipo.nombre }}</td>
+                    </tr>
+                    <tr>
+                        <th>Marca/Modelo:</th>
+                        <td>{{ servicio.equipo.marca }} / {{ servicio.equipo.modelo }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div >
+          <div class="card bg-base-100 border border-base-300">
+            <div class="card-body">
+                <h5 class="card-title">Fechas</h5>
+                <table class="table table-bordered">
+                    <tr>
+                        <th>Solicitado:</th>
+                        <td>{{ servicio.fecha_solicitud|date:"d/m/Y" }}</td>
+                    </tr>
+                    <tr>
+                        <th>Programado:</th>
+                        <td>{{ servicio.fecha_programada|date:"d/m/Y" }}</td>
+                    </tr>
+                    {% if servicio.fecha_reprogramacion %}
+                        <tr>
+                            <th>Reprogramado:</th>
+                            <td>{{ servicio.fecha_reprogramacion|date:"d/m/Y" }}</td>
+                        </tr>
+                    {% endif %}
+                    {% if servicio.fecha_terminacion %}
+                        <tr>
+                            <th>Terminado:</th>
+                            <td>{{ servicio.fecha_terminacion|date:"d/m/Y" }}</td>
+                        </tr>
+                    {% endif %}
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+        <div class="card bg-base-100 border border-base-300">
+            <div class="card-body">
+                <h5 class="card-title">Detalles Adicionales</h5>
+                <div class="card">
+                    <div class="card-body">
+                        <p><strong>Requerimientos Especiales:</strong></p>
+                        <p>{{ servicio.requerimientos_especiales|default:"No especificado" }}</p>
+
+                        <p><strong>Refacciones:</strong></p>
+                        <p>{{ servicio.refacciones|default:"No especificado" }}</p>
+
+                        <p><strong>Referencias:</strong></p>
+                        <p>{{ servicio.equipo.referencias|default:"No especificado" }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card bg-base-100 border border-base-300">
+            <div class="card-body">
+                <h5 class="card-title">Detalles Cliente</h5>
+                <div class="card">
+                    <div class="card-body">
+                        <p><strong>Direccion de la empresa:</strong></p>
+                        <p>{{ servicio.cliente.direccion_empresa|default:"No especificado" }}</p>
+
+                        <p><strong>Encargado:</strong></p>
+                        <p>{{ servicio.cliente.encargado_nombre|default:"No especificado" }}</p>
+
+                        <p><strong>Telefono encargado:</strong></p>
+                        <p>{{ servicio.cliente.encargado_telefono|default:"No especificado" }}</p>
+
+                        <p><strong>Telefono Empresa:</strong></p>
+                        <p>{{ servicio.cliente.empresa_telefono|default:"No especificado" }}</p>
+
+                        <p><strong>Site Empresa:</strong></p>
+                        <p>{{ servicio.cliente.siteEmpresa|default:"No especificado" }}</p>
+
+                        <p><strong>Correo empresa:</strong></p>
+                        <p>{{ servicio.cliente.email|default:"No especificado" }}</p>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="card bg-base-100 border border-base-300">
+            <div class="card-body">
+                <div class="flex gap-2">
+                    <h5 class="card-title m-0 font-weight-bold text-primary">Documentos del Servicio</h5>
+                    <label for="documento-modal" class="btn btn-primary btn-outline modal-button">
+                        Agregar Documento
+                    </label>
+                </div>
+                <div class="">
+                    {% if documentos %}
+                        <div class="table-responsive">
+                            <table class="table table-bordered">
+                                <thead>
+                                <tr>
+                                    <th>Nombre</th>
+                                    <th>Fecha</th>
+                                    <th>Descripción</th>
+                                    <th>Acciones</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {% for documento in documentos %}
+                                    <tr>
+                                        <td>{{ documento.nombre }}</td>
+                                        <td>{{ documento.fecha_carga|date:"d/m/Y H:i" }}</td>
+                                        <td>{{ documento.descripcion|truncatechars:50 }}</td>
+                                        <td>
+                                            <a href="{{ documento.archivo.url }}"
+                                               target="_blank"
+                                               class="btn btn-sm btn-success">
+                                                Ver
+                                            </a>
+                                            <a href="{{ documento.archivo.url }}"
+                                               download
+                                               class="btn btn-sm btn-warning">
+                                                Descargar
+                                            </a>
+                                            <a href="{% url 'servicios:eliminar_documento' pk=documento.pk %}"
+                                               class="btn btn-sm btn-error">
+                                                Eliminar
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-soft alert-warning">No hay documentos cargados para este servicio.</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <input type="checkbox" id="documento-modal" class="modal-toggle"/>
+    <div class="modal">
+        <div class="modal-box">
+            <h3 class="font-bold text-lg">Agregar Documento PDF</h3>
+            <form id="documentoForm" method="post" action="{% url 'servicios:agregar_documento' servicio.pk %}"
+                  enctype="multipart/form-data" class="space-y-2 w-full">
+                {% csrf_token %}
+                <div class="w-full">
+                    <label class="label" for="{{ documento_form.nombre.id_for_label }}">
+                        <span class="label-text">Nombre del Documento</span>
+                    </label>
+                    {{ documento_form.nombre|add_class:"input  input-sm w-full" }}
+                    <div class="invalid-feedback"></div>
+                </div>
+                <div class="flex flex-col">
+                    <label class="label" for="{{ documento_form.archivo.id_for_label }}">
+                        <span class="label-text">Archivo PDF</span>
+                    </label>
+                    {{ documento_form.archivo|add_class:"file-input w-full" }}
+                    <label class="label">
+                        <span class="label-text-alt">Solo archivos PDF (máx. 10MB)</span>
+                    </label>
+                    <div class="invalid-feedback"></div>
+                </div>
+                <div class="flex flex-col">
+                    <label class="label" for="{{ documento_form.descripcion.id_for_label }}">
+                        <span class="label-text">Descripción</span>
+                    </label>
+                    {{ documento_form.descripcion|add_class:"textarea w-full" }}
+                    <div class="invalid-feedback"></div>
+                </div>
+                <div class="modal-action">
+                    <label for="documento-modal" class="btn btn-secondary">Cancelar</label>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Guardar Documento
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}
+
+{% block js %}
+    <script>
+        $(document).ready(function () {
+            // Manejar el envío del formulario con AJAX
+            $('#documentoForm').on('submit', function (e) {
+                e.preventDefault();
+                var form = $(this);
+                var formData = new FormData(form[0]);
+                var submitButton = form.find('button[type="submit"]');
+
+                // Deshabilitar botón para evitar múltiples envíos
+                submitButton.prop('disabled', true);
+                submitButton.html('<i class="fas fa-spinner fa-spin"></i> Guardando...');
+
+                $.ajax({
+                    url: form.attr('action'),
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    success: function (response) {
+                        if (response.success) {
+                            // Mostrar mensaje de éxito
+                            showToast('success', 'Éxito', response.message);
+
+                            // Cerrar el modal después de 1 segundo
+                            setTimeout(function () {
+                                document.getElementById('documento-modal').checked = false;
+
+                                // Recargar la página después de cerrar el modal
+                                setTimeout(function () {
+                                    location.reload();
+                                }, 500);
+                            }, 1000);
+                        }
+                    },
+                    error: function (xhr) {
+                        // Habilitar botón nuevamente
+                        submitButton.prop('disabled', false);
+                        submitButton.html('Guardar Documento');
+
+                        if (xhr.status === 400) {
+                            // Mostrar errores de validación
+                            var errors = xhr.responseJSON.errors;
+                            for (var field in errors) {
+                                var errorMessages = errors[field].map(function (error) {
+                                    return error.message;
+                                }).join('<br>');
+
+                                // Mostrar error bajo el campo correspondiente
+                                var fieldElement = form.find('[name="' + field + '"]');
+                                fieldElement.closest('.form-control').find('.invalid-feedback').remove();
+                                fieldElement.after('<div class="invalid-feedback d-block">' + errorMessages + '</div>');
+                                fieldElement.addClass('input-error');
+                            }
+                        } else {
+                            showToast('error', 'Error', 'Ocurrió un error al guardar el documento');
+                        }
+                    },
+                    complete: function () {
+                        // Revertir el texto del botón si no fue exitoso
+                        if (!submitButton.prop('disabled')) {
+                            submitButton.html('Guardar Documento');
+                        }
+                    }
+                });
+            });
+
+            // Limpiar errores al cerrar el modal
+            $('#documento-modal').change(function () {
+                if (!this.checked) {
+                    $('#documentoForm').find('.input-error').removeClass('input-error');
+                    $('#documentoForm').find('.invalid-feedback').remove();
+                    $('#documentoForm')[0].reset();
+                }
+            });
+
+            // Función para mostrar notificaciones tipo toast
+            function showToast(type, title, message) {
+                var toastHtml = `
+                    <div class="toast align-items-center text-white bg-${type} border-0 position-fixed top-3 end-3" role="alert" aria-live="assertive" aria-atomic="true" style="z-index: 1100">
+
+
+                        <div role="alert" class="alert alert-success">
+                          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 shrink-0 stroke-current" fill="none" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                          </svg>
+                          <span>                                <strong>${title}</strong><br>${message}</span>
+                        </div>
+
+
+                    </div>
+
+
+
+                `;
+
+                $('body').append(toastHtml);
+                setTimeout(function () {
+                    $('.toast').fadeOut(500, function () {
+                        $(this).remove();
+                    });
+                }, 5000);
+            }
+        });
+    </script>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% load compress %}
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Sistema</title>
+    {% compress css %}
+        <link rel="stylesheet" href="{% static 'src/output.css' %}">
+    {% endcompress %}
+    {% block style %}
+
+    {% endblock %}
+    <link href="{% static 'jquery-ui.css' %}" rel="stylesheet">
+
+
+</head>
+<body class="flex h-screen bg-secondary-content">
+{% block body %}
+	
+{% endblock %}
+{% include 'base/modal/logout.html' %}
+ <script src="{% static 'vendor/jquery/jquery.min.js' %}"></script>
+    <script src="{% static 'vendor/jquery/jquery.min.js' %}"></script>
+<!-- JavaScript para controlar los sidebars -->
+<script src="{% static 'src/sidebar.js' %}"></script>
+    <script src="{% static 'vendor/jquery/jquery.min.js' %}"></script>
+    <script src="{% static 'vendor/jquery/jquery.min.js' %}"></script>
+    <script src="{% static 'vendor/jquery-easing/jquery.easing.min.js' %}"></script>
+    <script src="https://code.jquery.com/jquery-3.4.1.min.js" crossorigin="anonymous"></script>
+
+<script src="{% static 'jquery-3.7.1.min.js' %}" crossorigin="anonymous"></script>
+    <script src="{% static 'vendor/jquery-easing/jquery.easing.min.js' %}"></script>
+
+<script src="{% static 'simple-datatables.js' %}"></script>
+    <script src="{% static 'src/fullcalender/dist/index.global.js' %}"></script>
+
+{% block js %}
+
+{% endblock %}
+</body>
+</html>

@@ -1,0 +1,76 @@
+{% extends 'base/boody.html' %}
+{% load estado_filters %}
+{% load static %}
+
+{% block contenido %}
+<div class="">
+    <div class="card bg-base-100 shadow mb-4 border border-base-300">
+        <div class="card-body">
+         <h3 class="card-title">Listado de Servicios</h3>
+            <div class="table-responsive">
+                <table id="serviciosTable" class="table " width="100%" cellspacing="0">
+                    <thead>
+                        <tr>
+                            <th>Folio</th>
+                            <th>Cliente</th>
+                            <th>Equipo</th>
+                            <th>Fecha Programada</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for servicio in servicios %}
+                        <tr>
+                            <td class="font-bold">{{ servicio.folio }}</td>
+                            <td class=""> {{ servicio.cliente.empresa }}</td>
+                            <td>{{ servicio.equipo.nombre }}</td>
+                            <td>{{ servicio.fecha_programada|date:"d/m/Y" }}</td>
+                            <td>
+                                <span class="badge badge-{{ servicio.validacion|estado_clase }}">
+                                    {{ servicio.get_validacion_display }}
+                                </span>
+                            </td>
+                            <td>
+                                <a href="{% url 'servicios:servicio_detail' servicio.pk %}"
+                                   class="btn btn-sm btn-ghost">
+                                     Ver
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block js %}
+
+
+<script>
+if (document.getElementById("serviciosTable") && typeof simpleDatatables.DataTable !== 'undefined') {
+    const dataTable = new simpleDatatables.DataTable("#serviciosTable", {
+        searchable: true,
+        perPageSelect: false,
+        classes: {
+            thead: "bg-gray-50 dark:bg-gray-800",
+            th: "px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider",
+            tbody: "bg-white divide-y divide-gray-200 dark:bg-gray-900 dark:divide-gray-700",
+            tr: "",
+            td: "px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300",
+            footer: "bg-gray-50 dark:bg-gray-800 px-6 py-3"
+        },
+        labels: {
+            placeholder: "Buscar...",
+            searchTitle: "Buscar dentro de la tabla",
+            perPage: "filas por página",
+            noRows: "No se encontraron registros",
+            info: "Mostrando {start} a {end} de {rows} registros"
+        }
+    });
+}
+</script>
+{% endblock %}

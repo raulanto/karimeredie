@@ -1,0 +1,24 @@
+{% extends 'base/boody.html' %}
+
+{% block contenido %}
+<div class="card bg-base-100 border border-base-300">
+    <div class="card-body">
+        <div class="card-title">
+            <h4 class="m-0 font-weight-bold text-primary">Confirmar Eliminación</h4>
+        </div>
+        <div class="">
+            <p>¿Estás seguro que deseas eliminar el documento "{{ object.nombre }}"?</p>
+            <form method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger">
+                    <i class="fas fa-trash"></i> Confirmar Eliminación
+                </button>
+                <a href="{% url 'servicios:servicio_detail' pk=object.servicio.pk %}"
+                   class="btn btn-secondary">
+                    <i class="fas fa-times"></i> Cancelar
+                </a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
